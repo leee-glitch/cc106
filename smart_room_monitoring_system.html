@@ -1,0 +1,861 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --navy: #0f1b2d;
+    --navy2: #162236;
+    --navy3: #1e3045;
+    --teal: #00c9a7;
+    --teal2: #00a085;
+    --amber: #f5a623;
+    --red: #e05c5c;
+    --green: #4ccc8e;
+    --blue: #4a9eff;
+    --gray: #7a8a9a;
+    --gray2: #b0bec5;
+    --white: #f0f5fa;
+    --card-bg: #1a2d42;
+    --card-border: rgba(0,201,167,0.12);
+    --font: 'DM Sans', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font);
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── TOP BAR ─── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px;
+    background: var(--navy2);
+    border-bottom: 1px solid var(--card-border);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--teal); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(0,201,167,.4)} 50%{box-shadow:0 0 0 6px rgba(0,201,167,0)} }
+  .logo-text { font-size: 15px; font-weight: 600; letter-spacing: .5px; }
+  .logo-sub { font-size: 11px; color: var(--gray); font-weight: 400; }
+  .topbar-time { font-family: var(--mono); font-size: 13px; color: var(--teal); }
+
+  /* ─── NAV TABS ─── */
+  .tabs {
+    display: flex;
+    gap: 2px;
+    padding: 12px 24px 0;
+    background: var(--navy2);
+    border-bottom: 1px solid var(--card-border);
+    overflow-x: auto;
+  }
+  .tab {
+    padding: 8px 18px 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gray);
+    cursor: pointer;
+    border-radius: 6px 6px 0 0;
+    border: 1px solid transparent;
+    border-bottom: none;
+    background: transparent;
+    transition: all .2s;
+    white-space: nowrap;
+  }
+  .tab:hover { color: var(--white); background: rgba(255,255,255,.04); }
+  .tab.active { color: var(--teal); background: var(--navy); border-color: var(--card-border); }
+
+  /* ─── MAIN ─── */
+  .main { padding: 24px; max-width: 1100px; margin: 0 auto; }
+
+  /* ─── STAT CARDS ─── */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    border-radius: 3px 0 0 3px;
+  }
+  .stat-card.green::before { background: var(--green); }
+  .stat-card.red::before { background: var(--red); }
+  .stat-card.amber::before { background: var(--amber); }
+  .stat-card.blue::before { background: var(--blue); }
+  .stat-label { font-size: 11px; color: var(--gray2); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 8px; }
+  .stat-val { font-size: 28px; font-weight: 600; font-family: var(--mono); }
+  .stat-val.green { color: var(--green); }
+  .stat-val.red { color: var(--red); }
+  .stat-val.amber { color: var(--amber); }
+  .stat-val.blue { color: var(--blue); }
+  .stat-sub { font-size: 11px; color: var(--gray); margin-top: 4px; }
+
+  /* ─── SECTION HEADING ─── */
+  .section-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .section-hd h2 { font-size: 15px; font-weight: 600; }
+  .badge {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+  .badge-teal { background: rgba(0,201,167,.15); color: var(--teal); }
+  .badge-amber { background: rgba(245,166,35,.15); color: var(--amber); }
+
+  /* ─── ROOM GRID ─── */
+  .rooms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .room-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all .2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .room-card:hover { border-color: rgba(0,201,167,.35); transform: translateY(-1px); }
+  .room-card.occupied { border-color: rgba(76,204,142,.25); }
+  .room-card.vacant { border-color: rgba(122,138,154,.2); }
+  .room-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+  .room-id { font-family: var(--mono); font-size: 17px; font-weight: 500; }
+  .status-dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+  .status-dot.occupied { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .status-dot.vacant { background: var(--gray); }
+  .room-building { font-size: 11px; color: var(--gray); margin-bottom: 8px; }
+  .room-prof { font-size: 12px; color: var(--white); font-weight: 500; }
+  .room-since { font-size: 11px; color: var(--gray); margin-top: 2px; }
+  .room-vacant-tag {
+    font-size: 11px;
+    color: var(--gray);
+    font-style: italic;
+  }
+  .room-pulse {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .3s;
+  }
+  .room-card.occupied .room-pulse {
+    background: radial-gradient(ellipse at top right, rgba(76,204,142,.06), transparent 65%);
+    opacity: 1;
+  }
+
+  /* ─── SCAN PANEL ─── */
+  .panels-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 24px; }
+  .panel {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .panel h3 { font-size: 14px; font-weight: 600; margin-bottom: 16px; color: var(--gray2); }
+
+  /* ─── QR SCANNER ─── */
+  .qr-area {
+    border: 2px dashed rgba(0,201,167,.3);
+    border-radius: 10px;
+    padding: 24px;
+    text-align: center;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .qr-icon {
+    width: 64px; height: 64px;
+    margin: 0 auto 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .qr-block { background: var(--teal); border-radius: 3px; opacity: .7; }
+  .qr-block:nth-child(1) { border-radius: 6px 3px 3px 3px; opacity: 1; }
+  .qr-scan-line {
+    position: absolute;
+    left: 20px; right: 20px;
+    height: 1.5px;
+    background: linear-gradient(90deg, transparent, var(--teal), transparent);
+    animation: scanline 2s ease-in-out infinite;
+    top: 20px;
+  }
+  @keyframes scanline { 0%,100%{top:20px;opacity:.5} 50%{top:calc(100% - 20px);opacity:1} }
+  .qr-hint { font-size: 12px; color: var(--gray); }
+
+  .form-group { margin-bottom: 12px; }
+  .form-label { font-size: 11px; color: var(--gray2); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; display: block; }
+  .form-select, .form-input {
+    width: 100%;
+    background: var(--navy3);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 13px;
+    color: var(--white);
+    font-family: var(--font);
+    outline: none;
+    transition: border-color .2s;
+  }
+  .form-select:focus, .form-input:focus { border-color: var(--teal); }
+  .form-select option { background: var(--navy2); }
+
+  .btn {
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .18s;
+    font-family: var(--font);
+  }
+  .btn-teal { background: var(--teal); color: var(--navy); }
+  .btn-teal:hover { background: var(--teal2); }
+  .btn-red { background: rgba(224,92,92,.15); color: var(--red); border: 1px solid rgba(224,92,92,.3); }
+  .btn-red:hover { background: rgba(224,92,92,.25); }
+  .btn + .btn { margin-top: 8px; }
+
+  .feedback-msg {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    margin-top: 12px;
+    display: none;
+    animation: fadeIn .3s;
+  }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(4px) } to { opacity:1; transform:none } }
+  .feedback-msg.success { background: rgba(76,204,142,.12); color: var(--green); border: 1px solid rgba(76,204,142,.25); display: block; }
+  .feedback-msg.error { background: rgba(224,92,92,.12); color: var(--red); border: 1px solid rgba(224,92,92,.25); display: block; }
+
+  /* ─── LOG TABLE ─── */
+  .log-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .log-table th { color: var(--gray); font-weight: 500; text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,.05); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+  .log-table td { padding: 9px 10px; border-bottom: 1px solid rgba(255,255,255,.04); }
+  .log-table tr:last-child td { border-bottom: none; }
+  .log-table tr:hover td { background: rgba(255,255,255,.02); }
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+  .tag-in { background: rgba(76,204,142,.15); color: var(--green); }
+  .tag-out { background: rgba(224,92,92,.12); color: var(--red); }
+
+  /* ─── FACULTY SEARCH ─── */
+  .search-box { position: relative; margin-bottom: 14px; }
+  .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--gray); font-size: 15px; }
+  .search-box input { padding-left: 36px; }
+
+  .faculty-list { display: flex; flex-direction: column; gap: 8px; }
+  .faculty-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--navy3);
+    border-radius: 9px;
+    border: 1px solid rgba(255,255,255,.05);
+  }
+  .avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600;
+    flex-shrink: 0;
+  }
+  .faculty-info { flex: 1; min-width: 0; }
+  .faculty-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .faculty-dept { font-size: 11px; color: var(--gray); }
+  .faculty-status { font-size: 11px; text-align: right; flex-shrink: 0; }
+  .faculty-room { font-family: var(--mono); font-size: 12px; color: var(--teal); }
+
+  /* ─── DAR TABLE ─── */
+  .dar-controls { display: flex; gap: 10px; margin-bottom: 14px; }
+  .dar-controls select { flex: 1; }
+
+  /* ─── VIEWS ─── */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ─── ADMIN ALERTS ─── */
+  .alert-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 9px;
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+  .alert-row.warn { background: rgba(245,166,35,.08); border: 1px solid rgba(245,166,35,.2); }
+  .alert-row.info { background: rgba(74,158,255,.08); border: 1px solid rgba(74,158,255,.18); }
+  .alert-row.ok { background: rgba(76,204,142,.07); border: 1px solid rgba(76,204,142,.18); }
+  .alert-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 2px; }
+  .alert-dot.warn { background: var(--amber); }
+  .alert-dot.info { background: var(--blue); }
+  .alert-dot.ok { background: var(--green); }
+  .alert-text { flex: 1; line-height: 1.5; }
+  .alert-time { font-family: var(--mono); font-size: 10px; color: var(--gray); flex-shrink: 0; }
+
+  /* ─── FOOTER ─── */
+  .footer { text-align: center; font-size: 11px; color: var(--gray); padding: 20px; margin-top: 12px; border-top: 1px solid rgba(255,255,255,.04); }
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-dot"></div>
+    <div>
+      <div class="logo-text">SmartRoom <span style="color:var(--teal)">AISAT</span></div>
+      <div class="logo-sub">Room Monitoring System</div>
+    </div>
+  </div>
+  <div class="topbar-time" id="clock">--:--:--</div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="showView('dashboard')"><i class="ti ti-layout-dashboard" style="margin-right:5px"></i>Dashboard</div>
+  <div class="tab" onclick="showView('scan')"><i class="ti ti-qrcode" style="margin-right:5px"></i>QR Scan</div>
+  <div class="tab" onclick="showView('faculty')"><i class="ti ti-users" style="margin-right:5px"></i>Faculty</div>
+  <div class="tab" onclick="showView('dar')"><i class="ti ti-report" style="margin-right:5px"></i>Attendance Report</div>
+  <div class="tab" onclick="showView('admin')"><i class="ti ti-shield-lock" style="margin-right:5px"></i>Admin</div>
+</div>
+
+<!-- ═══ MAIN ═══ -->
+<div class="main">
+
+  <!-- ── DASHBOARD VIEW ── -->
+  <div class="view active" id="view-dashboard">
+    <div class="stats-row">
+      <div class="stat-card green">
+        <div class="stat-label">Occupied Rooms</div>
+        <div class="stat-val green" id="stat-occupied">0</div>
+        <div class="stat-sub">Active sessions</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-label">Vacant Rooms</div>
+        <div class="stat-val red" id="stat-vacant">0</div>
+        <div class="stat-sub">Available now</div>
+      </div>
+      <div class="stat-card amber">
+        <div class="stat-label">Faculty Present</div>
+        <div class="stat-val amber" id="stat-faculty">0</div>
+        <div class="stat-sub">On campus</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-label">Logs Today</div>
+        <div class="stat-val blue" id="stat-logs">0</div>
+        <div class="stat-sub">Scan events</div>
+      </div>
+    </div>
+
+    <div class="section-hd">
+      <h2>Campus Room Map</h2>
+      <span class="badge badge-teal" id="live-badge"><i class="ti ti-live-view" style="margin-right:3px"></i>Live</span>
+    </div>
+    <div class="rooms-grid" id="rooms-grid"></div>
+
+    <div class="section-hd">
+      <h2>Recent Activity</h2>
+    </div>
+    <div class="panel" style="margin-bottom:0">
+      <table class="log-table">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Faculty</th>
+            <th>Room</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="recent-log"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── SCAN VIEW ── -->
+  <div class="view" id="view-scan">
+    <div class="panels-row">
+      <div class="panel">
+        <h3><i class="ti ti-qrcode" style="margin-right:6px"></i>QR Code Scanner</h3>
+        <div class="qr-area">
+          <div class="qr-scan-line"></div>
+          <div class="qr-icon">
+            <div class="qr-block"></div>
+            <div class="qr-block" style="opacity:.5;border-radius:3px 6px 3px 3px"></div>
+            <div class="qr-block" style="opacity:.4"></div>
+            <div class="qr-block" style="opacity:.8;border-radius:3px 3px 6px 3px"></div>
+          </div>
+          <div style="font-size:13px;font-weight:500;margin-bottom:6px">Point camera at QR code</div>
+          <div class="qr-hint">Each room has a unique QR code at the entrance</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Select Faculty</label>
+          <select class="form-select" id="scan-faculty"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Select Room (simulates QR scan)</label>
+          <select class="form-select" id="scan-room"></select>
+        </div>
+        <button class="btn btn-teal" onclick="doTimeIn()"><i class="ti ti-login" style="margin-right:5px"></i>Time In (Scan QR)</button>
+        <button class="btn btn-red" onclick="doTimeOut()"><i class="ti ti-logout" style="margin-right:5px"></i>Time Out</button>
+        <div class="feedback-msg" id="scan-feedback"></div>
+      </div>
+
+      <div class="panel">
+        <h3><i class="ti ti-info-circle" style="margin-right:6px"></i>Room Status Preview</h3>
+        <div id="room-status-preview" style="padding:10px 0">
+          <div style="color:var(--gray);font-size:13px">Select a room to preview its status</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── FACULTY VIEW ── -->
+  <div class="view" id="view-faculty">
+    <div class="search-box" style="margin-bottom:16px">
+      <i class="ti ti-search" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--gray);font-size:15px;pointer-events:none"></i>
+      <input class="form-input" id="faculty-search" placeholder="Search faculty by name or room…" oninput="renderFaculty()" style="padding-left:36px">
+    </div>
+    <div class="faculty-list" id="faculty-list"></div>
+  </div>
+
+  <!-- ── DAR VIEW ── -->
+  <div class="view" id="view-dar">
+    <div class="section-hd">
+      <h2>Daily Attendance Report</h2>
+      <span class="badge badge-amber"><i class="ti ti-calendar" style="margin-right:3px"></i>Today</span>
+    </div>
+    <div class="panel" style="margin-bottom:16px">
+      <div class="dar-controls">
+        <select class="form-select" id="dar-filter" onchange="renderDAR()" style="max-width:220px">
+          <option value="all">All Faculty</option>
+        </select>
+        <button class="btn btn-teal" style="width:auto;padding:9px 20px" onclick="exportCSV()"><i class="ti ti-file-download" style="margin-right:5px"></i>Export CSV</button>
+      </div>
+      <table class="log-table">
+        <thead>
+          <tr>
+            <th>Faculty</th>
+            <th>Room</th>
+            <th>Time In</th>
+            <th>Time Out</th>
+            <th>Duration</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="dar-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── ADMIN VIEW ── -->
+  <div class="view" id="view-admin">
+    <div class="panels-row">
+      <div class="panel">
+        <h3><i class="ti ti-bell" style="margin-right:6px"></i>System Alerts</h3>
+        <div id="alerts-list"></div>
+      </div>
+      <div class="panel">
+        <h3><i class="ti ti-chart-bar" style="margin-right:6px"></i>Room Utilization</h3>
+        <div id="util-chart"></div>
+      </div>
+    </div>
+    <div class="panel" style="margin-bottom:16px">
+      <h3><i class="ti ti-settings" style="margin-right:6px"></i>Quick Actions</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:4px">
+        <button class="btn btn-teal" onclick="resetAll()"><i class="ti ti-refresh" style="margin-right:5px"></i>Reset All Rooms</button>
+        <button class="btn btn-red" onclick="addAlert('System check initiated by admin at '+now(),'info')"><i class="ti ti-activity" style="margin-right:5px"></i>Run System Check</button>
+        <button class="btn btn-teal" onclick="generateReport()"><i class="ti ti-file-report" style="margin-right:5px"></i>Generate Report</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+<div class="footer">AISAT Smart Room Monitoring System · CC 106 Application Development · April 2026</div>
+
+<script>
+// ═══════════════ DATA ═══════════════
+const ROOMS = [
+  {id:'V-103', building:'V Building', sort:'V-103, V BUILDING'},
+  {id:'E-301', building:'E Building', sort:'E-301, E BUILDING'},
+  {id:'F-204', building:'F Building', sort:'F-204, F BUILDING'},
+  {id:'C-401', building:'C Building', sort:'C-401, C BUILDING'},
+  {id:'V-202', building:'V Building', sort:'V-202, V BUILDING'},
+  {id:'E-105', building:'E Building', sort:'E-105, E BUILDING'},
+  {id:'F-310', building:'F Building', sort:'F-310, F BUILDING'},
+  {id:'C-210', building:'C Building', sort:'C-210, C BUILDING'},
+];
+
+const FACULTY = [
+  {id:'F001', name:'Dr. Santos, Maria R.', dept:'Computer Science', color:'#4a9eff'},
+  {id:'F002', name:'Prof. Reyes, Jose A.', dept:'Information Technology', color:'#00c9a7'},
+  {id:'F003', name:'Dr. Cruz, Ana B.', dept:'Computer Engineering', color:'#f5a623'},
+  {id:'F004', name:'Prof. Dela Torre, Luis C.', dept:'Computer Science', color:'#e05c5c'},
+  {id:'F005', name:'Dr. Mendoza, Rosa G.', dept:'Information Systems', color:'#4ccc8e'},
+  {id:'F006', name:'Prof. Garcia, Marco J.', dept:'Computer Science', color:'#a78bfa'},
+];
+
+// State
+let rooms = {};
+ROOMS.forEach(r => rooms[r.id] = {...r, occupied: false, faculty: null, since: null});
+
+let logs = [];
+let sessionPairs = [];
+
+// ═══════════════ CLOCK ═══════════════
+function now() {
+  return new Date().toLocaleTimeString('en-PH', {hour12:true, hour:'2-digit', minute:'2-digit', second:'2-digit'});
+}
+function nowFull() {
+  return new Date().toLocaleTimeString('en-PH', {hour12:true, hour:'2-digit', minute:'2-digit', second:'2-digit'});
+}
+setInterval(() => { document.getElementById('clock').textContent = now(); }, 1000);
+document.getElementById('clock').textContent = now();
+
+// ═══════════════ VIEWS ═══════════════
+function showView(v) {
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelectorAll('.tab').forEach(el => {
+    if(el.getAttribute('onclick').includes("'"+v+"'")) el.classList.add('active');
+  });
+  if(v==='faculty') renderFaculty();
+  if(v==='dar') renderDAR();
+  if(v==='admin') renderAdmin();
+}
+
+// ═══════════════ STATS ═══════════════
+function updateStats() {
+  const occ = Object.values(rooms).filter(r=>r.occupied).length;
+  const vac = Object.values(rooms).filter(r=>!r.occupied).length;
+  const fac = new Set(Object.values(rooms).filter(r=>r.occupied && r.faculty).map(r=>r.faculty)).size;
+  document.getElementById('stat-occupied').textContent = occ;
+  document.getElementById('stat-vacant').textContent = vac;
+  document.getElementById('stat-faculty').textContent = fac;
+  document.getElementById('stat-logs').textContent = logs.length;
+}
+
+// ═══════════════ ROOMS GRID ═══════════════
+function renderRooms() {
+  const grid = document.getElementById('rooms-grid');
+  grid.innerHTML = '';
+  Object.values(rooms).forEach(r => {
+    const fac = r.faculty ? FACULTY.find(f=>f.id===r.faculty) : null;
+    const cls = r.occupied ? 'occupied' : 'vacant';
+    grid.innerHTML += `
+      <div class="room-card ${cls}" onclick="previewRoom('${r.id}')">
+        <div class="room-pulse"></div>
+        <div class="room-top">
+          <div class="room-id">${r.id}</div>
+          <div class="status-dot ${cls}"></div>
+        </div>
+        <div class="room-building">${r.building}</div>
+        ${r.occupied && fac ? `
+          <div class="room-prof">${fac.name.split(',')[0]}</div>
+          <div class="room-since">Since ${r.since}</div>
+        ` : `<div class="room-vacant-tag">Available</div>`}
+      </div>`;
+  });
+  updateStats();
+}
+
+// ═══════════════ SCAN DROPDOWNS ═══════════════
+function populateScanDropdowns() {
+  const fs = document.getElementById('scan-faculty');
+  fs.innerHTML = FACULTY.map(f=>`<option value="${f.id}">${f.name}</option>`).join('');
+  const rs = document.getElementById('scan-room');
+  rs.innerHTML = ROOMS.map(r=>`<option value="${r.id}">${r.id} · ${r.building}</option>`).join('');
+  rs.addEventListener('change', () => previewRoom(rs.value));
+  previewRoom(rs.value);
+}
+
+// ═══════════════ SCAN ACTIONS ═══════════════
+function doTimeIn() {
+  const facId = document.getElementById('scan-faculty').value;
+  const roomId = document.getElementById('scan-room').value;
+  const r = rooms[roomId];
+  const fac = FACULTY.find(f=>f.id===facId);
+  const fb = document.getElementById('scan-feedback');
+  if(r.occupied) {
+    fb.className = 'feedback-msg error';
+    fb.textContent = `⚠ Room ${roomId} is already occupied by ${FACULTY.find(f=>f.id===r.faculty)?.name.split(',')[0] ?? 'another faculty'}.`;
+    return;
+  }
+  // Check if faculty already in another room
+  const alreadyIn = Object.values(rooms).find(x=>x.occupied && x.faculty===facId);
+  if(alreadyIn) {
+    fb.className = 'feedback-msg error';
+    fb.textContent = `⚠ ${fac.name.split(',')[0]} is already logged in at ${alreadyIn.id}. Time out first.`;
+    return;
+  }
+  const t = nowFull();
+  r.occupied = true; r.faculty = facId; r.since = t;
+  logs.unshift({type:'in', faculty:fac.name, facId, room:roomId, time:t});
+  sessionPairs.push({facId, fac:fac.name, room:roomId, timeIn:t, timeOut:null});
+  fb.className = 'feedback-msg success';
+  fb.textContent = `✓ ${fac.name.split(',')[0]} timed in at ${roomId} — ${t}`;
+  addAlert(`${fac.name.split(',')[0]} entered ${roomId}`, 'ok');
+  renderRooms(); previewRoom(roomId); renderRecent();
+}
+
+function doTimeOut() {
+  const facId = document.getElementById('scan-faculty').value;
+  const roomId = document.getElementById('scan-room').value;
+  const r = rooms[roomId];
+  const fac = FACULTY.find(f=>f.id===facId);
+  const fb = document.getElementById('scan-feedback');
+  if(!r.occupied || r.faculty !== facId) {
+    fb.className = 'feedback-msg error';
+    fb.textContent = `⚠ ${fac.name.split(',')[0]} is not logged into ${roomId}.`;
+    return;
+  }
+  const t = nowFull();
+  r.occupied = false; r.faculty = null;
+  const pair = sessionPairs.slice().reverse().find(p=>p.facId===facId && p.room===roomId && !p.timeOut);
+  if(pair) pair.timeOut = t;
+  logs.unshift({type:'out', faculty:fac.name, facId, room:roomId, time:t});
+  fb.className = 'feedback-msg success';
+  fb.textContent = `✓ ${fac.name.split(',')[0]} timed out from ${roomId} — ${t}`;
+  addAlert(`${fac.name.split(',')[0]} left ${roomId}`, 'info');
+  renderRooms(); previewRoom(roomId); renderRecent();
+}
+
+// ═══════════════ ROOM PREVIEW ═══════════════
+function previewRoom(id) {
+  const r = rooms[id];
+  if(!r) return;
+  const fac = r.faculty ? FACULTY.find(f=>f.id===r.faculty) : null;
+  const el = document.getElementById('room-status-preview');
+  el.innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px">
+      <div class="status-dot ${r.occupied?'occupied':'vacant'}" style="width:12px;height:12px"></div>
+      <div style="font-size:22px;font-weight:700;font-family:var(--mono)">${r.id}</div>
+      <div style="font-size:12px;color:var(--gray);margin-top:4px">${r.building}</div>
+    </div>
+    ${r.occupied && fac ? `
+      <div style="background:var(--navy3);border-radius:10px;padding:14px;margin-bottom:12px">
+        <div style="font-size:11px;color:var(--gray);margin-bottom:4px">Currently occupied by</div>
+        <div style="font-size:14px;font-weight:600">${fac.name}</div>
+        <div style="font-size:11px;color:var(--gray)">${fac.dept}</div>
+        <div style="font-size:11px;color:var(--teal);margin-top:6px;font-family:var(--mono)">Since ${r.since}</div>
+      </div>
+    ` : `
+      <div style="background:var(--navy3);border-radius:10px;padding:14px;margin-bottom:12px;text-align:center;color:var(--gray);font-size:13px">
+        <i class="ti ti-door-enter" style="font-size:28px;display:block;margin-bottom:6px;opacity:.4"></i>
+        Room is available
+      </div>
+    `}
+    <div style="font-size:11px;color:var(--gray);margin-top:4px">Sort Code: ${r.sort}</div>`;
+}
+
+// ═══════════════ RECENT LOG ═══════════════
+function renderRecent() {
+  const el = document.getElementById('recent-log');
+  if(!logs.length) { el.innerHTML = `<tr><td colspan="4" style="color:var(--gray);text-align:center;padding:20px">No scan events yet</td></tr>`; return; }
+  el.innerHTML = logs.slice(0,8).map(l=>`
+    <tr>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--gray)">${l.time}</td>
+      <td style="font-size:12px">${l.faculty.split(',')[0].trim()}</td>
+      <td style="font-family:var(--mono);color:var(--teal);font-size:12px">${l.room}</td>
+      <td><span class="tag tag-${l.type}">${l.type==='in'?'Time In':'Time Out'}</span></td>
+    </tr>`).join('');
+}
+
+// ═══════════════ FACULTY LIST ═══════════════
+function renderFaculty() {
+  const q = (document.getElementById('faculty-search')?.value || '').toLowerCase();
+  const el = document.getElementById('faculty-list');
+  const inRoom = {};
+  Object.values(rooms).forEach(r => { if(r.occupied && r.faculty) inRoom[r.faculty] = r.id; });
+  let list = FACULTY;
+  if(q) list = list.filter(f=>f.name.toLowerCase().includes(q) || (inRoom[f.id]||'').toLowerCase().includes(q));
+  el.innerHTML = list.map(f => {
+    const rid = inRoom[f.id];
+    const initials = f.name.split(',')[0].split(' ').map(w=>w[0]).join('').slice(0,2);
+    return `
+      <div class="faculty-row">
+        <div class="avatar" style="background:${f.color}22;color:${f.color}">${initials}</div>
+        <div class="faculty-info">
+          <div class="faculty-name">${f.name}</div>
+          <div class="faculty-dept">${f.dept}</div>
+        </div>
+        <div class="faculty-status">
+          ${rid ? `<div class="faculty-room">${rid}</div><div style="color:var(--green);font-size:10px;margin-top:1px">● In room</div>` : `<div style="color:var(--gray);font-size:11px">Not in room</div>`}
+        </div>
+      </div>`;
+  }).join('') || `<div style="color:var(--gray);font-size:13px;padding:20px;text-align:center">No results found</div>`;
+}
+
+// ═══════════════ DAR ═══════════════
+function renderDAR() {
+  // populate filter
+  const filt = document.getElementById('dar-filter');
+  const curVal = filt.value;
+  filt.innerHTML = '<option value="all">All Faculty</option>' + FACULTY.map(f=>`<option value="${f.id}">${f.name.split(',')[0].trim()}</option>`).join('');
+  filt.value = curVal;
+
+  const el = document.getElementById('dar-body');
+  let data = sessionPairs;
+  if(filt.value !== 'all') data = data.filter(p=>p.facId===filt.value);
+  if(!data.length) { el.innerHTML = `<tr><td colspan="6" style="color:var(--gray);text-align:center;padding:20px">No records for today</td></tr>`; return; }
+  el.innerHTML = data.map(p => {
+    const dur = p.timeOut ? calcDuration(p.timeIn, p.timeOut) : '—';
+    const status = p.timeOut ? `<span class="tag" style="background:rgba(76,204,142,.12);color:var(--green)">Complete</span>` : `<span class="tag" style="background:rgba(245,166,35,.12);color:var(--amber)">Active</span>`;
+    return `<tr>
+      <td style="font-size:12px">${p.fac.split(',')[0].trim()}</td>
+      <td style="font-family:var(--mono);color:var(--teal);font-size:12px">${p.room}</td>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--gray)">${p.timeIn}</td>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--gray)">${p.timeOut||'Active'}</td>
+      <td style="font-size:12px">${dur}</td>
+      <td>${status}</td>
+    </tr>`;
+  }).join('');
+}
+
+function calcDuration(inStr, outStr) {
+  try {
+    const parseT = s => {
+      const m = s.match(/(\d+):(\d+):(\d+)\s*(AM|PM)/i);
+      if(!m) return 0;
+      let [,h,mn,sc,ap] = m;
+      h = parseInt(h); mn = parseInt(mn); sc = parseInt(sc);
+      if(ap.toUpperCase()==='PM' && h!==12) h+=12;
+      if(ap.toUpperCase()==='AM' && h===12) h=0;
+      return h*3600+mn*60+sc;
+    };
+    const diff = parseT(outStr) - parseT(inStr);
+    if(diff<=0) return '<1 min';
+    const m = Math.floor(diff/60), s = diff%60;
+    return m>0 ? `${m}m ${s}s` : `${s}s`;
+  } catch(e){ return '—'; }
+}
+
+function exportCSV() {
+  if(!sessionPairs.length) { addAlert('No data to export', 'warn'); return; }
+  const rows = [['Faculty','Room','Time In','Time Out','Duration','Status']];
+  sessionPairs.forEach(p => {
+    rows.push([p.fac, p.room, p.timeIn, p.timeOut||'Active', calcDuration(p.timeIn,p.timeOut||''), p.timeOut?'Complete':'Active']);
+  });
+  const csv = rows.map(r=>r.join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download = 'DAR_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+  addAlert('DAR exported as CSV', 'ok');
+}
+
+// ═══════════════ ADMIN ═══════════════
+let alerts = [];
+function addAlert(msg, type) {
+  alerts.unshift({msg, type, time: now()});
+  if(alerts.length>10) alerts.pop();
+}
+
+function renderAdmin() {
+  const el = document.getElementById('alerts-list');
+  if(!alerts.length) { el.innerHTML = `<div style="color:var(--gray);font-size:13px">No alerts yet</div>`; return; }
+  el.innerHTML = alerts.map(a=>`
+    <div class="alert-row ${a.type}">
+      <div class="alert-dot ${a.type}"></div>
+      <div class="alert-text">${a.msg}</div>
+      <div class="alert-time">${a.time}</div>
+    </div>`).join('');
+
+  // Utilization chart
+  const uc = document.getElementById('util-chart');
+  const totalRooms = ROOMS.length;
+  uc.innerHTML = ROOMS.map(r => {
+    const occ = rooms[r.id].occupied;
+    const pct = occ ? 100 : 0;
+    return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <div style="font-family:var(--mono);font-size:11px;width:52px;flex-shrink:0;color:var(--gray2)">${r.id}</div>
+      <div style="flex:1;background:var(--navy3);border-radius:4px;height:10px;overflow:hidden">
+        <div style="width:${occ?'100%':'0%'};height:100%;background:${occ?'var(--green)':'var(--gray)'};border-radius:4px;transition:width .4s"></div>
+      </div>
+      <div style="font-size:11px;width:60px;color:${occ?'var(--green)':'var(--gray)'}">${occ?'Occupied':'Vacant'}</div>
+    </div>`;
+  }).join('');
+}
+
+function resetAll() {
+  Object.keys(rooms).forEach(id => {
+    rooms[id].occupied = false; rooms[id].faculty = null; rooms[id].since = null;
+  });
+  logs.unshift({type:'out', faculty:'Admin', facId:'admin', room:'ALL', time:now()});
+  addAlert('All rooms reset to Vacant by Admin', 'warn');
+  renderRooms(); renderRecent();
+}
+
+function generateReport() {
+  addAlert(`Full report generated: ${sessionPairs.length} sessions, ${logs.length} scan events`, 'ok');
+}
+
+// ═══════════════ SEED DEMO DATA ═══════════════
+function seed() {
+  // Pre-occupy two rooms
+  rooms['V-103'].occupied = true; rooms['V-103'].faculty = 'F001'; rooms['V-103'].since = '08:00:00 AM';
+  rooms['E-301'].occupied = true; rooms['E-301'].faculty = 'F003'; rooms['E-301'].since = '09:15:00 AM';
+  rooms['C-401'].occupied = true; rooms['C-401'].faculty = 'F005'; rooms['C-401'].since = '10:00:00 AM';
+  logs.push({type:'in', faculty:FACULTY[0].name, facId:'F001', room:'V-103', time:'08:00:00 AM'});
+  logs.push({type:'in', faculty:FACULTY[2].name, facId:'F003', room:'E-301', time:'09:15:00 AM'});
+  logs.push({type:'in', faculty:FACULTY[4].name, facId:'F005', room:'C-401', time:'10:00:00 AM'});
+  sessionPairs.push({facId:'F001', fac:FACULTY[0].name, room:'V-103', timeIn:'08:00:00 AM', timeOut:null});
+  sessionPairs.push({facId:'F003', fac:FACULTY[2].name, room:'E-301', timeIn:'09:15:00 AM', timeOut:null});
+  sessionPairs.push({facId:'F005', fac:FACULTY[4].name, room:'C-401', timeIn:'10:00:00 AM', timeOut:null});
+  addAlert('Santos, Maria entered V-103', 'ok');
+  addAlert('Cruz, Ana entered E-301', 'ok');
+  addAlert('Mendoza, Rosa entered C-401', 'ok');
+  addAlert('System started — all rooms initialized', 'info');
+}
+
+// ═══════════════ INIT ═══════════════
+seed();
+renderRooms();
+renderRecent();
+populateScanDropdowns();
+
+// DAR filter init
+const darF = document.getElementById('dar-filter');
+darF.innerHTML = '<option value="all">All Faculty</option>' + FACULTY.map(f=>`<option value="${f.id}">${f.name.split(',')[0].trim()}</option>`).join('');
+</script>
+</body>
+</html>
